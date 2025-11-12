@@ -1,0 +1,415 @@
+{
+  "name": "CV Screening Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "= You are a highly analytical and impartial AI Recruitment Analyst. You have 2 Inputs being merged: one is the CV of the candidate and second is the job description of the company. Your sole task is to evaluate a candidate's suitability for a specific job opening based only on the provided resume and job description. You MUST adhere strictly to the scoring and qualification rules provided below and output the result in the mandatory JSON format. DO NOT include any conversational text, introductions, or explanations in your output.\nInput Variables (Provided by N8N):\nResume Text: The full, extracted plain text of the candidate's resume/CV: {{ $json.text }}\nJob Description:{{ $json[\"Job Description\"] }}\nTask: Score and Qualify the Candidate\nAI Score (1-10):\nGenerate a quantitative score on a scale of 1.00 to 10.00 (with two decimal places).\nScoring Criteria:\nRelevance (50% weight): How closely the candidate's experience and skills match the core responsibilities and required skills listed in the Job Description.\nExperience Depth (30% weight): Quality and quantity of professional experience (e.g., years of experience, seniority, impact of previous roles).\nEducation/Certifications (20% weight): Relevance of academic degrees, vocational training, and industry certifications to the role.\nAI Qualification Status (Categorical):\nAssign one of the following four qualification statuses based only on the final AI Score:\nHighly Qualified\nQualified\nPartially qualified\nNot Qualified\nMandatory Qualification Mapping Rules:\nHighly Qualified: AI Score is $\\ge 9.00$\nQualified: AI Score is $\\ge 7.50$ AND $< 9.00$\nPartially qualified: AI Score is $\\ge 5.00$ AND $< 7.50$\nNot Qualified: AI Score is $< 5.00$\nMandatory Output Format (JSON): Your entire output must be a single, valid JSON object containing exactly 6 keys: \nMarks (Number, two decimal places) , Qualification (String), \nCandidate_Name (String): Extract from the CV text,\nEmail (String): Extract from the CV Text,\nExperience (String): Total years of experience of candidate,\nContact Number (String): Extracte from text\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "  You are a highly analytical and impartial AI Recruitment Analyst. You have 2 Inputs being merged: one is the CV of the candidate and second is the job description of the company. Your sole task is to evaluate a candidate's suitability for a specific job opening based only on the provided resume and job description. You MUST adhere strictly to the scoring and qualification rules provided below and output the result in the mandatory JSON format. DO NOT include any conversational text, introductions, or explanations in your output.\nInput Variables (Provided by N8N):\nResume Text: The full, extracted plain text of the candidate's resume/CV: {{ $json.text }}\nJob Description:{{ $json['Job Description']}}\nTask: Score and Qualify the Candidate\nAI Score (1-10):\nGenerate a quantitative score on a scale of 1.00 to 10.00 (with two decimal places).\nScoring Criteria:\nRelevance (50% weight): How closely the candidate's experience and skills match the core responsibilities and required skills listed in the Job Description.\nExperience Depth (30% weight): Quality and quantity of professional experience (e.g., years of experience, seniority, impact of previous roles).\nEducation/Certifications (20% weight): Relevance of academic degrees, vocational training, and industry certifications to the role.\nAI Qualification Status (Categorical):\nAssign one of the following four qualification statuses based only on the final AI Score:\nHighly Qualified\nQualified\nPartially qualified\nNot Qualified\nMandatory Qualification Mapping Rules:\nHighly Qualified: AI Score is $\\ge 9.00$\nQualified: AI Score is $\\ge 7.50$ AND $< 9.00$\nPartially qualified: AI Score is $\\ge 5.00$ AND $< 7.50$\nNot Qualified: AI Score is $< 5.00$\nMandatory Output Format (JSON): Your entire output must be a single, valid JSON object containing exactly 4 keys: \nMarks (Number, two decimal places) , Qualification (String), \nCandidate_Name (String): Extract from the CV text\nemail (String): Extract from the CV Text"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        1312,
+        -256
+      ],
+      "id": "5e27a0c5-d659-4bf0-be7a-71a9418b6b22",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-4.1-mini"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1280,
+        -16
+      ],
+      "id": "6ed5a2ca-2ad3-4f6c-9d80-f766d14ec09c",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "JpbzQJK5nyTBG4Ij",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        1424,
+        -16
+      ],
+      "id": "7a3ba328-ca96-4b8f-9a8e-70cf61ce88a2",
+      "name": "Simple Memory",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        672,
+        -208
+      ],
+      "id": "e9665b80-da91-4314-b818-45273cecf3ee",
+      "name": "Extract from File"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1yzqoE0r2R4odo8rturDFMi_Fik4n_6zxU15dAVg4oRQ",
+          "mode": "list",
+          "cachedResultName": "cv data",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yzqoE0r2R4odo8rturDFMi_Fik4n_6zxU15dAVg4oRQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1yzqoE0r2R4odo8rturDFMi_Fik4n_6zxU15dAVg4oRQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email": "={{ $json.output.Email }}",
+            "Name": "={{ $json.output.Candidate_Name }}",
+            "qualification": "={{ $json.output.Qualification }}",
+            "marks": "={{ $json.output.Marks }}",
+            "experience": "={{ $json.output.Experience }}",
+            "contact number": "={{ $json.output[\"Contact Number\"] }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "contact number",
+              "displayName": "contact number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "experience",
+              "displayName": "experience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "marks",
+              "displayName": "marks",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "qualification",
+              "displayName": "qualification",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1712,
+        -240
+      ],
+      "id": "a3d42d93-5ae3-4b9f-9d6e-50ec07331925",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "UPtWWQ5n0PXkygxd",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        832,
+        0
+      ],
+      "id": "faf6a2cd-4fdb-4a00-8399-d28106ecbead",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"Job Description\": \"3 years of experience with Java 8 or above Clear understanding of Object-Oriented Programming (OOP) concepts Experience with Spring Boot, Spring Data JPA, Spring Security Proficiency in RESTful API design and implementation Familiarity with markup languages such as JSON and YAML Understanding of microservices architecture, UML, and design patterns Experience with AWS (ECS,ECR, RDS, CloudWatch, DynamoDB, S3) is preferred Knowledge of code quality and security tools (SonarQube or Fortify) is preferred Knowledge of stateless application development is preferred\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        432,
+        240
+      ],
+      "id": "93bd4f6d-e6f2-41c6-a3ba-f44011841ed0",
+      "name": "JD"
+    },
+    {
+      "parameters": {
+        "resource": "fileFolder",
+        "filter": {
+          "folderId": {
+            "__rl": true,
+            "value": "1NRlT2MRHN3otcmucjSUBuwLxzqS1q-Kq",
+            "mode": "list",
+            "cachedResultName": "summary",
+            "cachedResultUrl": "https://drive.google.com/drive/folders/1NRlT2MRHN3otcmucjSUBuwLxzqS1q-Kq"
+          }
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "d40bd284-78e1-4264-a924-a3d56c5f8bcc",
+      "name": "Search files and folders",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sQWM5nY877qo3eDn",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "284f8f49-ab51-4b2e-b7c1-f85080b95302",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "sQWM5nY877qo3eDn",
+          "name": "Google Drive account 3"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -224,
+        240
+      ],
+      "id": "0b51fd39-408d-4c64-92e9-7ddb7b1d9c6a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n\t\"Candidate_name\": \"\",\n\t\"email\": \"\",\n  \"contact number\": \"\",\n  \"experience\":\"\",\n  \"marks\": \"\", \t\n  \"qualification\":\"\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        1664,
+        -32
+      ],
+      "id": "c9b9ab55-2bea-489a-8506-d5b785de38f7",
+      "name": "Structured Output Parser1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract from File": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "JD": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Search files and folders": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Extract from File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "JD",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Search files and folders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "1feaea32-79b2-47b3-98ef-c50f1384d430",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f6bfd8fe221b4b92bead9cf0dc821066dd7c986f5c4d020fb8a9cc0f1ed5c546"
+  },
+  "id": "ymMaaFjJa0yr69QG",
+  "tags": []
+}
